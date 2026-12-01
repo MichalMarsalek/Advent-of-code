@@ -1,0 +1,11 @@
+bind import "aoc.flum"
+
+Solve(input: Text) :=
+    ids := input.Ints
+    counters := ids.ToMultiset
+    mostCommon := counters.Keys.Sort(counters).Reverse
+    return
+        mostCommon.Slice(0..<3).Prod
+        mostCommon.Reverse.Slice(0..<3).Prod
+
+Main := 2026-12-01.Run(Solve)

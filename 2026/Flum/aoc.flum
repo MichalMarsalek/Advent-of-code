@@ -1,0 +1,16 @@
+bind import("std/files")
+bind import("std/math")
+bind import("std/serialization")
+
+ToMultiset(numbers: Int<>) :=
+    result := {_ => 0}
+    for x :in numbers
+        result(x) += 1
+    return result
+
+Run(date: Date, solve: {Text -> Top}) :=
+    $y-$m-$d := date
+    input := act ReadFile("day$d.in")
+    act Output solve(input)
+
+export scope
