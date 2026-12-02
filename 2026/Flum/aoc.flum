@@ -1,6 +1,7 @@
 bind import("std/files")
 bind import("std/math")
 bind import("std/serialization")
+bind import("std/time")
 
 ToMultiset(numbers: Int<>) :=
     result := {_ => 0}
@@ -11,6 +12,10 @@ ToMultiset(numbers: Int<>) :=
 Run(date: Date, solve: {Text -> Top}) :=
     $y-$m-$d := date
     input := act ReadFile("day$d.in")
-    act Output solve(input)
+    start := act Now
+    result := solve(input)
+    finish := act Now
+    duration := finish.ToUnixTime - start.ToUnixTime
+    act Output("$date | $duration s | $result")
 
 export scope
