@@ -1,0 +1,25 @@
+bind import "aoc.flum"
+
+Solve(input: Ascii) :=
+    pattern := "roygbv"
+    part1 := 0
+    for c :in input
+        part1 += 1
+        while pattern(part1) != c
+            part1 += 1
+    
+    // UGLY part 2!
+    pattern2 := "rvbgyo"
+    part2 := 6
+    position := 0
+    for c :in pattern2
+        if c in input
+            newPosition := pattern.Find(=c)
+            part2 += (newPosition - position) mod 6
+            part2 += 6 * (input.Count(c) - 1)
+            position := newPosition
+    return
+        part1
+        part2
+
+Main := 2026-12-02.Run(Solve)
