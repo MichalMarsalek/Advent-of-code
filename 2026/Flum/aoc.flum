@@ -7,15 +7,14 @@ ToMultiset(numbers: Int<>) :=
     result := {_ => 0}
     for x :in numbers
         result(x) += 1
-    return result
 
 Run(date: Date, solve: {Text -> Top}) :=
     $y-$m-$d := date
     input := act ReadFile("day$d.in")
     start := act Now
-    result := solve(input)
+    output := solve(input)
     finish := act Now
     duration := finish.ToUnixTime - start.ToUnixTime
-    act Output("$date | $duration s | $result")
+    act Output("$date | $duration s | $output")
 
 export scope
