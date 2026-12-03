@@ -1,0 +1,30 @@
+bind import "aoc.flum"
+
+Solve(input: Ascii) :=
+    grid := input.Lines
+    h := grid.Len
+    w := grid(0).Len
+    trees := []
+    part1 := 0
+    part2 := 0
+    for y :in 0..<h
+        for x :in 0..<w
+            if grid(y)(x) = "#"
+                trees ||= [[x, y]]
+
+    for t1 :in trees
+        for t2 :in trees
+            [dx, dy] := t2 - t1
+            if dx >= 0 and dy > 0
+                rotated := [dy, -dx]
+                [x3, y3] := t2 + rotated
+                [x4, y4] := t1 + rotated
+                if x3 in 0..<w and y3 in 0..<h and x4 in 0..<w and y4 in 0..<h and grid(y3)(x3) = "#" and grid(y4)(x4) = "#"
+                    part1 += (x3 = x4 or y3 = y4)
+                    part2 += 1
+
+    return
+        part1
+        part2
+
+Main := 2026-12-03.Run(Solve)

@@ -8,6 +8,17 @@ ToMultiset(numbers: Int<>) :=
     for x :in numbers
         result(x) += 1
 
+Rotate1([x, y]: Int^2) := [y, -x]
+
+Rotate([x, y]: Int^2, steps: Int) :=
+    steps := steps mod 4
+    for _ :in 1..steps
+        [x, y] := [y, -x]
+    return [x, y]
+
+IsInBounds([x, y]: Int^2, w: Int, h: Int) :=
+    x in 0..<w and y in 0..<h
+
 Run(date: Date, solve: {Text -> Top}) :=
     $y-$m-$d := date
     input := act ReadFile("day$d.in")
