@@ -20,7 +20,7 @@ Solve(input: Ascii) :=
                 [x3, y3] := t2 + rotated
                 [x4, y4] := t1 + rotated
                 if x3 in 0..<w and y3 in 0..<h and x4 in 0..<w and y4 in 0..<h and grid(y3)(x3) = "#" and grid(y4)(x4) = "#"
-                    part1 += (x3 = x4 or y3 = y4)
+                    part1 += (dx = 0 or dy = 0)
                     part2 += 1
 
     return

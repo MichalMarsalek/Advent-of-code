@@ -1,0 +1,25 @@
+bind import "aoc.flum"
+
+IsValidLength(code: Ascii, length: Int) :=
+    for start :in 0..<length
+        value := code(start)
+        for offset :in start..<code.Len by length
+            c := code(offset)
+            if value = "?"
+                value := c
+            if c != "?" and c != value
+                return 0
+    return 1
+
+ShortestInstructionsLength(code: Ascii) :=
+    for length :in 1..code.Len
+        if IsValidLength(code, length)
+            return length
+    return code.Len
+
+Solve(input: Ascii) :=
+    return
+        input.Lines.\ShortestInstructionsLength.Sum
+        input.s/\s//g.ShortestInstructionsLength
+
+Main := 2026-12-04.Run(Solve)
