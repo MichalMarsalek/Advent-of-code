@@ -1,0 +1,43 @@
+bind import "aoc.flum"
+
+ToInt := {"$(x:Int)" => x, _:=> 0}
+
+ToBase(value: Int, base: Int) := 
+    result := ""
+    v := value
+    while v > 0
+        result := "$(v mod base)$result"
+        v div= base
+
+Solve(input: Ascii) :=
+    mappers: {Int->Int}<> = input.Words.\{
+        "[$(a:Int)]" => {10it + a}
+        "[*$(a:Int)]" => (*a)
+        "[/$(a:Int)]" => (div a)
+        "[$a->$b]" :=> {"$it".Replace(a, b).ToInt}
+        "[oct]" => {it.ToBase(8).ToInt}
+        "[bksp]" => (div 10)
+        _ :=> {it}
+    }
+    allRounds := [0]
+    currentRound := [0]
+    part1 := 0
+    for round :in 1..<oo
+        newRound := []
+        for mapper :in mappers
+            newRound ||= currentRound.\{ifelse(candidate: 0..9999 = mapper(it), candidate, it)}
+        newRound := newRound.Distinct
+        newAllRounds := Distinct(allRounds || newRound)
+        if round = 3
+            part1 := newAllRounds.Distinct.Sum
+        if newAllRounds.Len = allRounds.Len
+            break
+        currentRound := newRound
+        allRounds := newAllRounds
+    part2 := allRounds.Sum
+
+    return
+        part1
+        part2
+
+Main := 2026-12-05.Run(Solve)
