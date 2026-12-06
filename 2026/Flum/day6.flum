@@ -20,20 +20,10 @@ Isqrt(x: Nat0) :=
             return i - 1
     return 0
 
-Permutations(n: Int) :=
-    if n = 1
-        return [[0]]
-    result := []
-    for i :in 0..<n
-        for perm :in self(n-1)
-            result ||= [[i] || perm]
-    return result
-
-GetCoordinate(distancesFromAllCorners: {Int -> Int^4}, permutation: Int^4, start: Int) :=
-    distances := List(0..3).\{distancesFromAllCorners(start)(it)}
+GetCoordinates(distances: Int^4, topLeft: Int, topRight: Int) :=
     return
-        (distances(permutation(0)) + distances(permutation(1))) / 2
-        (distances(permutation(0)) - distances(permutation(1))) / 2
+        (distances(topLeft) + distances(topRight)) / 2
+        (distances(topLeft) - distances(topRight)) / 2
 
 Solve(input: Ascii) :=
     neighs := {_ :=> []}
@@ -53,13 +43,16 @@ Solve(input: Ascii) :=
     part1 := lights.Where({distancesFromAllCorners(it).Max = n-1})!
     
     part2 := [0, 0]
-    for perm :in Permutations(4)
-        c1 := GetCoordinate(distancesFromAllCorners, perm, 1)
-        c2 := GetCoordinate(distancesFromAllCorners, perm, 2)
-        c3 := GetCoordinate(distancesFromAllCorners, perm, 3)
-        shift := [47, 30] - c1
-        if c2 + shift = [29, 59] and c3 + shift = [56, 35]
-            part2 := GetCoordinate(distancesFromAllCorners, perm, 2026) + shift
+    for topLeft :in 0..3
+        for topRight :in 0..3
+            if topLeft = topRight
+                continue
+            c1 := GetCoordinates(distancesFromAllCorners(1), topLeft, topRight)
+            c2 := GetCoordinates(distancesFromAllCorners(2), topLeft, topRight)
+            c3 := GetCoordinates(distancesFromAllCorners(3), topLeft, topRight)
+            shift := [47, 30] - c1
+            if c2 + shift = [29, 59] and c3 + shift = [56, 35]
+                part2 := GetCoordinates(distancesFromAllCorners(2026), topLeft, topRight) + shift
 
     return
         part1
