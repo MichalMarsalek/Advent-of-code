@@ -1,0 +1,68 @@
+bind import "aoc.flum"
+
+BuildDistancesFrom(neighs: {Int -> Int<>}, start: Int) :=
+    distanceFromStart := {_ :=> oo}
+    distanceFromStart(start) := 0
+    current := [start]
+    while current
+        next := []
+        for node :in current
+            for neigh :in neighs(node)
+                if distanceFromStart(neigh) = oo
+                    distanceFromStart(neigh) := distanceFromStart(node) + 1
+                    next ||= [neigh]
+        current := next
+    return distanceFromStart
+
+Isqrt(x: Nat0) :=
+    for i :in 0..<oo
+        if i * i > x
+            return i - 1
+    return 0
+
+Permutations(n: Int) :=
+    if n = 1
+        return [[0]]
+    result := []
+    for i :in 0..<n
+        for perm :in self(n-1)
+            result ||= [[i] || perm]
+    return result
+
+GetCoordinate(distancesFromAllCorners: {Int -> Int^4}, permutation: Int^4, start: Int) :=
+    distances := List(0..3).\{distancesFromAllCorners(start)(it)}
+    return
+        (distances(permutation(0)) + distances(permutation(1))) / 2
+        (distances(permutation(0)) - distances(permutation(1))) / 2
+
+Solve(input: Ascii) :=
+    neighs := {_ :=> []}
+
+    for [head, ...rest] :in input.Lines.\Nats
+        neighs(head) ||= rest
+        for n :in rest
+            neighs(n) ||= [head]
+    
+    lights := neighs.Keys.Sort
+    n := Isqrt(lights.Len)
+    
+    corners := lights.Where({neighs(it).Len = 2})
+    distanceFromCorners := corners.\{BuildDistancesFrom(neighs, it)}
+    distancesFromAllCorners := {c :=> distanceFromCorners.\{it(c)}} at lights
+    
+    part1 := lights.Where({distancesFromAllCorners(it).Max = n-1})!
+    
+    part2 := [0, 0]
+    for perm :in Permutations(4)
+        c1 := GetCoordinate(distancesFromAllCorners, perm, 1)
+        c2 := GetCoordinate(distancesFromAllCorners, perm, 2)
+        c3 := GetCoordinate(distancesFromAllCorners, perm, 3)
+        shift := [47, 30] - c1
+        if c2 + shift = [29, 59] and c3 + shift = [56, 35]
+            part2 := GetCoordinate(distancesFromAllCorners, perm, 2026) + shift
+
+    return
+        part1
+        part2
+
+Main := 2026-12-06.Run(Solve)
