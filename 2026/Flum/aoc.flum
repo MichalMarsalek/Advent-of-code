@@ -19,13 +19,17 @@ Rotate([x, y]: Int^2, steps: Int) :=
 IsInBounds([x, y]: Int^2, w: Int, h: Int) :=
     x in 0..<w and y in 0..<h
 
+Array(value: Top, length: Nat0) := (1..length).\{_:=>value}.List
+
 Run(date: Date, solve: {Text -> Top}) :=
     $y-$m-$d := date
     input := act ReadFile("day$d.in")
     start := act Now
     output := solve(input)
+    formatCoordinates(x: Top) := ifelse([a: Int, b:Int] := x, "$a,$b", "$x")
+    formattedOutput := ifelse([p1, p2] := output, "$(formatCoordinates(p1)) | $(formatCoordinates(p2))", "$output")
     finish := act Now
     duration := finish.ToUnixTime - start.ToUnixTime
-    act Output("$date | $duration s | $output")
+    act Output("$date | $duration s | $formattedOutput")
 
 export scope

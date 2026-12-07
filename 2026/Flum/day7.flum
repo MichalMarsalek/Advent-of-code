@@ -1,0 +1,60 @@
+bind import "aoc.flum"
+
+Solve(input: Ascii) :=
+    labels := []
+    for "$label is $formula" :in input.Lines
+        labels ||= [label]
+        if "$_ from $other" := formula
+            labels ||= [other]
+        if "between $other1 and $other2" := formula
+            labels ||= [other1, other2]
+    
+    labels := labels.Distinct
+    labelIndexes := {}
+    for [label, i] :in Zip(labels, List(0..<labels.Len))
+        labelIndexes(label) := i
+    
+    rhs := []
+    matrix := []
+    
+    for "$label is $formula" :in input.Lines
+        labelIndex := labelIndexes(label)
+        xEq := Array(0, 2*labels.Len)
+        xEq(2*labelIndex) := 1
+        yEq := Array(0, 2*labels.Len)
+        yEq(2*labelIndex+1) := 1
+        xRhs := 0
+        yRhs := 0
+        if ("at $(x:Int),$(y:Int)" := formula)
+            xRhs := x
+            yRhs := y
+        if ("$(x:Int),$(y:Int) from $other" := formula)
+            otherIndex := labelIndexes(other)
+            xEq(2*otherIndex) := -1
+            yEq(2*otherIndex+1) := -1
+            xRhs := x
+            yRhs := y
+        if ("between $other1 and $other2" := formula)
+            other1Index := labelIndexes(other1)
+            other2Index := labelIndexes(other2)
+            xEq(2*other1Index) := -0.5
+            xEq(2*other2Index) := -0.5
+            yEq(2*other1Index+1) := -0.5
+            yEq(2*other2Index+1) := -0.5
+        rhs ||= [[xRhs], [yRhs]]
+        matrix ||= [xEq, yEq]
+    
+    if matrix * (solution:) = rhs
+        solution := solution.\(!)
+        getCoordinates(label: Ascii) :=
+            index := labelIndexes(label)
+            return [solution(2*index), solution(2*index+1)]
+        return
+            getCoordinates("SHOVEL")
+            getCoordinates("X")
+
+    return
+        0
+        0
+
+Main := 2026-12-07.Run(Solve)
