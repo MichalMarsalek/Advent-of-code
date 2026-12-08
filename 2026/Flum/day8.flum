@@ -1,0 +1,23 @@
+bind import "aoc.flum"
+
+Solve(input: Ascii) :=
+    seed := Words(Lines(input)(0))(1).List
+    [start, length] := input.Ints
+    start -= 1
+
+    reduceIndex(index: Int) :=
+        if index < seed.Len
+            return index
+        index -= seed.Len
+        round := (Isqrt(8 * index + 1) + 1) div 2
+        roundLen := round * (round + 1) / 2
+        return self(roundLen - index + round - 2)
+    
+    slicePassword(start: Int, length: Int) :=
+        List(start..<(start+length)).\{seed(reduceIndex(it))}.Join("")
+
+    return
+        slicePassword(start, length)
+        slicePassword(start+1e14, length)
+
+Main := 2026-12-08.Run(Solve)

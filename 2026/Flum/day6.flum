@@ -14,12 +14,6 @@ BuildDistancesFrom(neighs: {Int -> Int<>}, start: Int) :=
         current := next
     return distanceFromStart
 
-Isqrt(x: Nat0) :=
-    for i :in 0..<oo
-        if i * i > x
-            return i - 1
-    return 0
-
 GetCoordinates(distances: Int^4, topLeft: Int, topRight: Int) :=
     return
         (distances(topLeft) + distances(topRight)) / 2
