@@ -26,6 +26,8 @@ Run(date: Date, solve: {Text -> Top}) :=
     input := act ReadFile("day$d.in")
     start := act Now
     output := solve(input)
+    if output: ActionTop
+        output := act output
     formatCoordinates(x: Top) := ifelse([a: Int, b:Int] := x, "$a,$b", "$x")
     formattedOutput := ifelse([p1, p2] := output, "$(formatCoordinates(p1)) | $(formatCoordinates(p2))", "$output")
     finish := act Now

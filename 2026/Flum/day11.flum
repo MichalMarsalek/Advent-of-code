@@ -1,0 +1,72 @@
+bind import "aoc.flum"
+
+ParseCommand := {
+    "acc = acc + $(a:Int)" :=> {it + a}
+    "acc = $(a:Int) - acc" :=> {a - it}
+    "acc = acc + $(a:Int) if acc < $(b:Int)" :=> {ifelse(it < b, it + a, it)}
+    "acc = acc + $(a:Int) if acc > $(b:Int)" :=> {ifelse(it > b, it + a, it)}
+    "acc = $(a:Int) - acc if acc < $(b:Int)" :=> {ifelse(it < b, a - it, it)}
+    "acc = $(a:Int) - acc if acc > $(b:Int)" :=> {ifelse(it > b, a - it, it)}
+    _ :=> {it}
+}
+
+NormalizeRanges(ranges: (Int^2)<>) :=
+    sorted := ranges.Sort(!)
+    merged := []
+    for r :in sorted
+        if merged.Len < 1 or merged(-1)(1) < r(0)-1
+            merged ||= [r]
+        else
+            merged(-1) := [merged(-1)(0), Max(merged(-1)(1), r(1))]
+    return merged
+
+Candidates(ranges: (Int^2)^2, stops: Int<>) :=
+    intervals := NormalizeRanges(ranges)
+    result := []
+    stops := stops.Sort
+    for [x, y] :in intervals
+        stops2 := stops.Where(in x..y)
+        if stops2
+            result ||= [[x, stops2(0)]]
+            for i :in 1..stops2.Len-1
+                result ||= [[stops2(i-1)+1, stops2(i)]]
+            result ||= [[stops2(-1)+1, y]]
+        else
+            result ||= [[x, y]]
+    return result.Where(<=).Where({[x, y] :=> ranges.Any({[a, b] :=> x >= a and y <= b})})
+
+ParseInverseCommand(raw: Ascii, forward: Top) := raw.{
+    "acc = acc + $(a:Int)" :=> {[x, y] :=> [[x-a, y-a]]}
+    "acc = $(a:Int) - acc" :=> {[x, y] :=> [[a-y, a-x]]}
+    "acc = acc + $(a:Int) if acc $_ $(b:Int)" :=> {[x, y] :=>
+        Candidates([[x - a, y - a], [x, y]], [x, y, b-1, b, b+1]).Where({[x2, y2] :=> (forward(x2) >= x) and (forward(y2) <= y)})
+    }
+    "acc = $(a:Int) - acc if acc $_ $(b:Int)" :=> {[x, y] :=>
+        Candidates([[a - y, a - x], [x, y]], [x, y, b-1, b, b+1]).Where({[x2, y2] :=> (forward(x2) >= x) and (forward(y2) <= y)})
+    }
+    _ :=> {it}
+}
+
+Solve(input: Ascii) :=
+    commands := input.Lines
+    part1 := 2026
+    for cmd :in commands.\ParseCommand
+         part1 := cmd(part1)
+    
+    inverseCommands := input.Lines.Reverse
+    part2 := [[2026, 2026]]
+    index := 0
+    for raw :in inverseCommands
+        cmd := ParseInverseCommand(raw, ParseCommand(raw))
+        next := []
+        for r :in part2
+            next ||= cmd(r)
+        part2 := next.NormalizeRanges
+        index := index + 1
+    
+    return
+        part1
+        part2.\{[a,b] :=> b - a + 1}.Sum
+
+
+Main := 2026-12-11.Run(Solve)
